@@ -1,0 +1,44 @@
+.assign-box {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.assign-box select {
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.assign-box button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.assignments-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.assign-card {
+  background: #8D9B6A;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+}
+
+.evaluation {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.evaluation input {
+  padding: 6px;
+  border-radius: 6px;
+}
+

@@ -1,0 +1,68 @@
+.vendor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.vendor-card {
+  background: #8D9B6A;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 18px rgba(0,0,0,0.08);
+  transition: 0.3s;
+}
+
+.vendor-card:hover {
+  transform: translateY(-5px);
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+.status.assigned {
+  background: #f0e7c8;
+}
+
+.status.accepted {
+  background: #d6e6c8;
+}
+
+.status.completed {
+  background: #c8e6d6;
+}
+
+.status.rejected {
+  background: #e6c8c8;
+}
+
+.actions button {
+  margin-right: 8px;
+}
+
+.accept {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.reject {
+  background: #d85c5c;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.complete {
+  background: var(--secondary);
+  border: none;
+  padding: 10px;
+  border-radius: 6px;
+}

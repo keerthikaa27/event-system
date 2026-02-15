@@ -1,0 +1,23 @@
+.layout {
+  display: flex;
+}
+
+.main {
+  padding: 30px;
+  width: 100%;
+  transition: 0.35s ease;
+}
+
+.main.shift {
+  margin-left: 230px;
+}
+
+.toggle {
+  background: var(--primary);
+  border: none;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 20px;
+}

@@ -1,0 +1,13 @@
+:root {
+  --primary: #8D9B6A;
+  --secondary: #DAB692;
+  --bg: #e6e2d4;
+  --text: #2f2f2f;
+}
+
+body {
+  margin: 1;
+  font-family: "Poppins", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
