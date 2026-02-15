@@ -56,7 +56,7 @@ setAssignments(a.data);
       <div className="hero-section">
   <h2>Welcome back, Admin</h2>
   <p>
-    Monitor events, vendor performance, and operational progress in real time.
+    Monitor events, vendor performance, and operational progress.
   </p>
 </div>
 
