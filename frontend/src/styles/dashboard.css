@@ -5,6 +5,23 @@
   letter-spacing: 1px;
 }
 
+.text-box {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid rgba(25, 26, 25, 0.4);
+  border-radius: 8px;
+  background: rgba(141,155,106,0.08);
+  color: #070707;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  transition: 0.25s ease;
+}
+
+.text-box:hover {
+  background: rgba(141,155,106,0.15);
+}
+
+
 .hero-section {
   background: linear-gradient(135deg, #8D9B6A, #DAB692);
   padding: 30px;
@@ -91,22 +108,50 @@
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.4);
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(4px); 
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 1000;
 }
 
-.modal-content {
-  background: white;
-  padding: 30px;
-  border-radius: 15px;
-  width: 500px;
-  max-height: 70vh;
-  overflow-y: auto;
+.modal-content button {
+  align-self: flex-end;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: #8D9B6A;
+  color: white;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.25s;
+}
+
+.modal-content button:hover {
+  background: #6f7d50;
+}
+
+
+.modal-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-content::-webkit-scrollbar-thumb {
+  background: #8D9B6A;
+  border-radius: 20px;
 }
 
 .modal-card {
-  padding: 10px;
-  border-bottom: 1px solid #eee;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(141,155,106,0.3);
+  background: rgba(141,155,106,0.08);
+  transition: 0.25s ease;
+  cursor: pointer;
+}
+
+.modal-card:hover {
+  background: rgba(141,155,106,0.15);
+  transform: translateX(4px);
 }

@@ -76,10 +76,10 @@ export default function AdminAssignments() {
         {assignments.map((a) => (
           <div key={a._id} className="assign-card">
   <h3>{a.event.title}</h3>
-  <p>{a.vendor.name}</p>
-  <span>{a.status}</span>
+  <p> Assigned Vendor : {a.vendor.name}</p>
+  <span>Status : {a.status}</span>
 
-  {a.status === "completed" && (
+  {a.status === "completed" && !a.score && (
   <div className="evaluation">
     <input
       placeholder="Score (1-10)"
@@ -103,7 +103,6 @@ export default function AdminAssignments() {
     `http://localhost:5000/api/assignments/${a._id}/evaluate`,
     {
       score: Number(data?.score),
-      evaluation: data?.evaluation || "No feedback",
     },
     {
       headers: { Authorization: `Bearer ${token}` },
@@ -122,9 +121,13 @@ export default function AdminAssignments() {
     </button>
   </div>
 )}
-
+{a.score && (
+  <div className="evaluated-box">
+    <span className="badge">Evaluated</span>
+    <p>Score: {a.score}</p>
+  </div>
+)}
 </div>
-
         ))}
       </div>
     </Layout>

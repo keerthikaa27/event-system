@@ -11,15 +11,24 @@ export default function AdminEvents() {
     description: "",
     date: "",
   });
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [showDetails, setShowDetails] = useState(false);
+  const [assignments, setAssignments] = useState([]);
 
   const token = localStorage.getItem("token");
 
   const fetchEvents = async () => {
-    const res = await axios.get("http://localhost:5000/api/events", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setEvents(res.data);
-  };
+  const res = await axios.get("http://localhost:5000/api/events", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  const a = await axios.get("http://localhost:5000/api/assignments", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  setEvents(res.data);
+  setAssignments(a.data);
+};
 
   useEffect(() => {
     fetchEvents();
@@ -43,6 +52,8 @@ export default function AdminEvents() {
     );
     fetchEvents();
   };
+  console.log(assignments);
+
 
   return (
     <Layout>
@@ -53,7 +64,10 @@ export default function AdminEvents() {
 
       <div className="events-table">
         {events.map((e) => (
-          <div key={e._id} className="event-card">
+          <div key={e._id} className="event-card" onClick={() => {
+          setSelectedEvent(e);
+          setShowDetails(true);
+          }}>
             <h3>{e.title}</h3>
             <p>{e.description}</p>
             <span>{new Date(e.date).toLocaleDateString()}</span>
@@ -74,6 +88,7 @@ export default function AdminEvents() {
               </button>
             </div>
           </div>
+          
         ))}
       </div>
 
@@ -105,6 +120,56 @@ export default function AdminEvents() {
           </div>
         </div>
       )}
+
+            {/* Event Details Modal */}
+      {showDetails && selectedEvent && (
+        <div className="modal">
+          <div className="modal-content event-details">
+            <h2>{selectedEvent.title}</h2>
+
+            {assignments
+              .filter(a => {
+              if (!a.event) return false;
+              return (a.event._id || a.event) === selectedEvent._id;
+              })
+
+              .map(a => (
+                <div key={a._id} className="assignment-row">
+
+                  <div>
+                    <strong>{a.vendor.name}</strong>
+                    <p>{a.vendor.email}</p>
+                  </div>
+
+                  <div className={`status ${a.status}`}>
+                    {a.status}
+                  </div>
+
+                  {a.status === "rejected" && (
+                    <span className="rejected-label">
+                      Vendor rejected
+                    </span>
+                  )}
+
+                  {a.score && (
+                    <span className="score">
+                      Score: {a.score}
+                    </span>
+                  )}
+
+                </div>
+              ))}
+
+            <button
+              onClick={() => setShowDetails(false)}
+              className="close-btn"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
     </Layout>
   );
 }

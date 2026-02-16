@@ -2,9 +2,8 @@ const mongoose = require("mongoose");
 const Assignment = require("../models/Assignment");
 const User = require("../models/user");
 const Event = require("../models/Event");
+const updateEventLifecycle = require("../services/eventLifecycleService");
 
-
-// ADMIN assigns vendor
 // ADMIN assigns vendor
 exports.assignVendor = async (req, res) => {
   
@@ -25,7 +24,7 @@ exports.assignVendor = async (req, res) => {
       event,
       vendor
     });
-
+    await updateEventLifecycle(event);
     res.json(assignment);
   } catch (err) {
     if (err.code === 11000) {
@@ -34,7 +33,6 @@ exports.assignVendor = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
-
 
 // ADMIN view all assignments
 exports.getAssignments = async (req, res) => {
@@ -55,6 +53,34 @@ exports.getMyAssignments = async (req, res) => {
     res.json(assignments);
   } catch (err) {
     res.status(500).json(err);
+  }
+};
+
+// ADMIN delete vendor
+exports.deleteVendor = async (req, res) => {
+  try {
+    const vendor = await User.findById(req.params.id);
+
+    if (!vendor || vendor.role !== "vendor") {
+      return res.status(404).json({ message: "Vendor not found" });
+    }
+
+    // Check if vendor has assignments
+    const assignments = await Assignment.find({ vendor: vendor._id });
+
+    if (assignments.length > 0) {
+      return res.status(400).json({
+        message: "Cannot delete vendor. Vendor has active assignments."
+      });
+    }
+
+    await vendor.deleteOne();
+
+    res.json({ message: "Vendor deleted successfully" });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
   }
 };
 
@@ -90,33 +116,6 @@ exports.updateStatus = async (req, res) => {
     res.status(500).json(err);
   }
 };
-
-const updateEventLifecycle = async (eventId) => {
-  const assignments = await Assignment.find({ event: eventId });
-
-  if (assignments.length === 0) return;
-
-  const activeAssignments = assignments.filter(
-    a => a.status !== "rejected"
-  );
-
-  const allAccepted =
-    activeAssignments.length > 0 &&
-    activeAssignments.every(a =>
-      ["accepted", "completed"].includes(a.status)
-    );
-
-  const allCompleted = assignments.every(a =>
-    ["completed", "rejected"].includes(a.status)
-  );
-
-  if (allCompleted) {
-    await Event.findByIdAndUpdate(eventId, { lifecycle: "completed" });
-  } else if (allAccepted) {
-    await Event.findByIdAndUpdate(eventId, { lifecycle: "ongoing" });
-  }
-};
-
 
 // VENDOR complete work
 exports.completeWork = async (req, res) => {
@@ -200,16 +199,15 @@ exports.vendorPerformance = async (req, res) => {
         }
       }
     ]);
+const recent = await Assignment.find({
+  vendor: vendorId,
+  score: { $exists: true }
+})
+  .populate("event")
+  .sort({ createdAt: -1 })
+  .limit(5);
 
-
-    const recent = await Assignment.find({
-      vendor: vendorId,
-      score: { $exists: true }
-    })
-      .sort({ createdAt: -1 })
-      .limit(5);
-
-    res.json({
+  res.json({
   totalEvents: summary[0]?.totalEvents || 0,
   avgScore: summary[0]?.avgScore || 0,
   recent

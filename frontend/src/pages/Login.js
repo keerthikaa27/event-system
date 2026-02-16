@@ -26,17 +26,23 @@ export default function Login() {
 
   return (
     <div className="login-container">
-      <h1>Event Operation System</h1>
-      <input
-        placeholder="Email"
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <input
-        type="password"
-        placeholder="Password"
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <button onClick={handleLogin}>Login</button>
-    </div>
+  <div className="login-card">
+    <h1 className="heading">Event Operation System</h1>
+
+    <input
+      placeholder="Email"
+      onChange={(e) => setEmail(e.target.value)}
+    />
+
+    <input
+      placeholder="Password"
+      type="password"
+      onChange={(e) => setPassword(e.target.value)}
+    />
+
+    <button onClick={handleLogin}>Login</button>
+  </div>
+</div>
+
   );
 }

@@ -5,52 +5,104 @@ import axios from "axios";
 export default function AdminVendors() {
   const [vendors, setVendors] = useState([]);
   const [show, setShow] = useState(false);
+
   const [form, setForm] = useState({
     name: "",
     email: "",
-    password: ""
+    password: "",
   });
 
   const token = localStorage.getItem("token");
 
+  /* FETCH VENDOR */
   const fetchVendors = async () => {
-    const res = await axios.get(
-      "http://localhost:5000/api/users/vendors",
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-    setVendors(res.data);
+    try {
+      const res = await axios.get(
+        "http://localhost:5000/api/users/vendors",
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setVendors(res.data);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to fetch vendors");
+    }
   };
 
   useEffect(() => {
     fetchVendors();
   }, []);
 
+  /* CREATE VENDOR  */
   const createVendor = async () => {
-    await axios.post(
-      "http://localhost:5000/api/auth/register",
-      { ...form, role: "vendor" },
+    if (!form.name || !form.email || !form.password) {
+      return alert("All fields required");
+    }
+
+    try {
+      await axios.post(
+        "http://localhost:5000/api/auth/register",
+        { ...form, role: "vendor" },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      setShow(false);
+      setForm({ name: "", email: "", password: "" });
+      fetchVendors();
+    } catch (err) {
+      console.error(err);
+      alert("Error creating vendor");
+    }
+  };
+
+  /*  DELETE VENDOR */
+  const deleteVendor = async (id) => {
+  try {
+    await axios.delete(
+      `http://localhost:5000/api/assignments/${id}`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
 
-    setShow(false);
     fetchVendors();
-  };
+  } catch (err) {
+    alert(err.response?.data?.message || "Failed to delete vendor");
+  }
+};
 
   return (
     <Layout>
-      <h1>Vendors</h1>
+      {/* HEADER*/}
+      <div className="vendors-header">
+        <h1>Vendors</h1>
 
-      <button onClick={() => setShow(true)}>+ Add Vendor</button>
+        <button
+          className="add-vendor-btn"
+          onClick={() => setShow(true)}
+        >
+          + Add Vendor
+        </button>
+      </div>
 
+      {/* GRID */}
       <div className="vendor-grid">
-        {vendors.map(v => (
+        {vendors.map((v) => (
           <div key={v._id} className="vendor-card">
-            <h3>{v.name}</h3>
+            <div className="vendor-top">
+              <h3>{v.name}</h3>
+
+              <span
+                className="delete-icon"
+                onClick={() => deleteVendor(v._id)}
+              >
+                ✕
+              </span>
+            </div>
+
             <p>{v.email}</p>
           </div>
         ))}
       </div>
 
+      {/*  MODAL */}
       {show && (
         <div className="modal">
           <div className="modal-content">
@@ -58,26 +110,38 @@ export default function AdminVendors() {
 
             <input
               placeholder="Name"
-              onChange={e =>
+              value={form.name}
+              onChange={(e) =>
                 setForm({ ...form, name: e.target.value })
               }
             />
 
             <input
               placeholder="Email"
-              onChange={e =>
+              value={form.email}
+              onChange={(e) =>
                 setForm({ ...form, email: e.target.value })
               }
             />
 
             <input
+              type="password"
               placeholder="Password"
-              onChange={e =>
+              value={form.password}
+              onChange={(e) =>
                 setForm({ ...form, password: e.target.value })
               }
             />
 
-            <button onClick={createVendor}>Create</button>
+            <div className="modal-actions">
+              <button onClick={createVendor}>Create</button>
+              <button
+                className="cancel-btn"
+                onClick={() => setShow(false)}
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}
